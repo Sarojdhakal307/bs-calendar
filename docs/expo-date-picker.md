@@ -88,6 +88,9 @@ export function DatePickerSheet(props: Props) {
   }, [api, visible, ym, mode]);
 
   const digits = (n: number | string) => (locale === "ne" ? toNepaliDigits(n) : String(n));
+  // Stop at the API's supported range (BS 1975-2100, AD 1918-2044).
+  const atStart = !ym || isAtRangeStart(mode, ym.year, ym.month);
+  const atEnd = !ym || isAtRangeEnd(mode, ym.year, ym.month);
 
   // Switching AD/BS keeps the same day on screen: take that day's date in the other calendar.
   function switchMode(next: Basis) {
@@ -101,43 +104,18 @@ export function DatePickerSheet(props: Props) {
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" />
       <View style={[styles.sheet, { backgroundColor: theme.bg, borderTopLeftRadius: radius, borderTopRightRadius: radius }]}>
-              <View style={styles.header}>
-        <Pressable
-          onPress={() => ym && setYm(addMonths(ym.year, ym.month, -1))}
-          hitSlop={12}
-          accessibilityLabel="Previous month"
-          disabled={!ym || isAtRangeStart(mode, ym.year, ym.month)}
-        >
-          <Text
-            style={[
-              styles.arrow,
-              { color: !ym || isAtRangeStart(mode, ym.year, ym.month) ? theme.disabled : theme.text },
-            ]}
-          >
-            ‹
+        <View style={styles.header}>
+          <Pressable onPress={() => ym && setYm(addMonths(ym.year, ym.month, -1))} disabled={atStart} hitSlop={12} accessibilityLabel="Previous month">
+            <Text style={[styles.arrow, { color: atStart ? theme.disabled : theme.text }]}>‹</Text>
+          </Pressable>
+          <Text style={[styles.title, { color: theme.text }]}>
+            {grid ? `${grid.monthName[locale]} ${digits(grid.year)}` : "…"}
           </Text>
-        </Pressable>
+          <Pressable onPress={() => ym && setYm(addMonths(ym.year, ym.month, 1))} disabled={atEnd} hitSlop={12} accessibilityLabel="Next month">
+            <Text style={[styles.arrow, { color: atEnd ? theme.disabled : theme.text }]}>›</Text>
+          </Pressable>
+        </View>
 
-        <Text style={[styles.title, { color: theme.text }]}>
-          {grid ? `${grid.monthName[locale]} ${digits(grid.year)}` : "…"}
-        </Text>
-
-        <Pressable
-          onPress={() => ym && setYm(addMonths(ym.year, ym.month, 1))}
-          hitSlop={12}
-          accessibilityLabel="Next month"
-          disabled={!ym || isAtRangeEnd(mode, ym.year, ym.month)}
-        >
-          <Text
-            style={[
-              styles.arrow,
-              { color: !ym || isAtRangeEnd(mode, ym.year, ym.month) ? theme.disabled : theme.text },
-            ]}
-          >
-            ›
-          </Text>
-        </Pressable>
-      </View>
         {allowModeSwitch && (
           <View style={styles.modes} accessibilityRole="radiogroup">
             {(["BS", "AD"] as const).map((m) => (
@@ -236,46 +214,20 @@ export function EventCalendar({ api, theme, scheme, mode = "BS", locale = "en" }
 
   const day = selectedAd ?? "";
   const dayEvents = grid?.events.filter((e) => e.start.ad <= day && e.end.ad >= day) ?? [];
+  const atStart = !ym || isAtRangeStart(mode, ym.year, ym.month);
+  const atEnd = !ym || isAtRangeEnd(mode, ym.year, ym.month);
 
   return (
     <View>
-     <View style={styles.header}>
-  <Pressable
-    onPress={() => ym && setYm(addMonths(ym.year, ym.month, -1))}
-    hitSlop={12}
-    accessibilityLabel="Previous month"
-    disabled={!ym || isAtRangeStart(mode, ym.year, ym.month)}
-  >
-    <Text
-      style={[
-        styles.arrow,
-        { color: !ym || isAtRangeStart(mode, ym.year, ym.month) ? theme.disabled : theme.text },
-      ]}
-    >
-      ‹
-    </Text>
-  </Pressable>
-
-  <Text style={[styles.title, { color: theme.text }]}>
-    {grid ? `${grid.monthName[locale]} ${grid.year}` : "…"}
-  </Text>
-
-  <Pressable
-    onPress={() => ym && setYm(addMonths(ym.year, ym.month, 1))}
-    hitSlop={12}
-    accessibilityLabel="Next month"
-    disabled={!ym || isAtRangeEnd(mode, ym.year, ym.month)}
-  >
-    <Text
-      style={[
-        styles.arrow,
-        { color: !ym || isAtRangeEnd(mode, ym.year, ym.month) ? theme.disabled : theme.text },
-      ]}
-    >
-      ›
-    </Text>
-  </Pressable>
-</View>
+      <View style={styles.header}>
+        <Pressable onPress={() => ym && setYm(addMonths(ym.year, ym.month, -1))} disabled={atStart} hitSlop={12} accessibilityLabel="Previous month">
+          <Text style={[styles.arrow, { color: atStart ? theme.disabled : theme.text }]}>‹</Text>
+        </Pressable>
+        <Text style={[styles.title, { color: theme.text }]}>{grid ? `${grid.monthName[locale]} ${grid.year}` : "…"}</Text>
+        <Pressable onPress={() => ym && setYm(addMonths(ym.year, ym.month, 1))} disabled={atEnd} hitSlop={12} accessibilityLabel="Next month">
+          <Text style={[styles.arrow, { color: atEnd ? theme.disabled : theme.text }]}>›</Text>
+        </Pressable>
+      </View>
 
       <View style={styles.row}>
         {WEEKDAYS[locale].map((w) => <Text key={w} style={[styles.weekday, { color: theme.muted }]}>{w}</Text>)}

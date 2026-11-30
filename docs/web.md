@@ -145,6 +145,7 @@ export function addMonths(year: number, month: number, delta: number) {
   const i = year * 12 + (month - 1) + delta;
   return { year: Math.floor(i / 12), month: (i % 12) + 1 };
 }
+
 /** The API's supported range: BS 1975-2100 (AD 1918-2044). */
 export const SUPPORTED_RANGE: Record<
   Basis,
@@ -165,6 +166,7 @@ export function isAtRangeEnd(basis: Basis, year: number, month: number) {
   const { max } = SUPPORTED_RANGE[basis];
   return year > max.year || (year === max.year && month >= max.month);
 }
+
 /** "2083" → "२०८३" */
 export function toNepaliDigits(s: string | number) {
   return String(s).replace(/[0-9]/g, (d) => String.fromCharCode(0x0966 + Number(d)));
@@ -246,6 +248,9 @@ export function DatePicker(props: {
 
   const digits = (n: number | string) => (locale === "ne" ? toNepaliDigits(n) : String(n));
   const title = grid ? `${grid.monthName[locale]} ${digits(grid.year)}` : "…";
+  // Stop at the API's supported range (BS 1975-2100, AD 1918-2044).
+  const atStart = !ym || isAtRangeStart(mode, ym.year, ym.month);
+  const atEnd = !ym || isAtRangeEnd(mode, ym.year, ym.month);
 
   // Switching AD/BS keeps the same day on screen: take that day's date in the other calendar.
   function switchMode(next: Basis) {
@@ -266,23 +271,9 @@ export function DatePicker(props: {
       {open && (
         <div className="cal-popover" role="dialog" aria-label="Choose a date">
           <div className="cal-header">
-            <button
-  type="button"
-  aria-label="Previous month"
-  disabled={!ym || isAtRangeStart(mode, ym.year, ym.month)}
-  onClick={() => ym && setYm(addMonths(ym.year, ym.month, -1))}
->
-  ‹
-</button>
-<strong>{title}</strong>
-<button
-  type="button"
-  aria-label="Next month"
-  disabled={!ym || isAtRangeEnd(mode, ym.year, ym.month)}
-  onClick={() => ym && setYm(addMonths(ym.year, ym.month, 1))}
->
-  ›
-</button>
+            <button type="button" aria-label="Previous month" disabled={atStart} onClick={() => ym && setYm(addMonths(ym.year, ym.month, -1))}>‹</button>
+            <strong>{title}</strong>
+            <button type="button" aria-label="Next month" disabled={atEnd} onClick={() => ym && setYm(addMonths(ym.year, ym.month, 1))}>›</button>
           </div>
 
           {allowModeSwitch && (
@@ -345,6 +336,7 @@ export function DatePicker(props: {
 .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .cal-header button, .cal-modes button { background: none; border: 1px solid var(--cal-border, #E5E7EB);
   border-radius: 8px; padding: 4px 10px; color: inherit; cursor: pointer; }
+.cal-header button:disabled { color: var(--cal-disabled, #9CA3AF); cursor: default; }
 .cal-modes { display: flex; gap: 4px; margin-bottom: 8px; }
 .cal-modes button[aria-checked="true"] { background: var(--cal-primary, #1D4ED8); color: var(--cal-on-primary, #fff); }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
@@ -386,25 +378,15 @@ export function EventCalendar({ api, mode = "BS", locale = "en" }: { api: Calend
   }, [api, mode]);
 
   const dayEvents = grid?.events.filter((e) => e.start.ad <= (selectedAd ?? "") && e.end.ad >= (selectedAd ?? "")) ?? [];
+  const atStart = !ym || isAtRangeStart(mode, ym.year, ym.month);
+  const atEnd = !ym || isAtRangeEnd(mode, ym.year, ym.month);
 
   return (
     <section className="cal">
       <header className="cal-header">
-        <button
-  aria-label="Previous month"
-  disabled={!ym || isAtRangeStart(mode, ym.year, ym.month)}
-  onClick={() => ym && setYm(addMonths(ym.year, ym.month, -1))}
->
-  ‹
-</button>
-<h2>{grid ? `${grid.monthName[locale]} ${grid.year}` : "…"}</h2>
-<button
-  aria-label="Next month"
-  disabled={!ym || isAtRangeEnd(mode, ym.year, ym.month)}
-  onClick={() => ym && setYm(addMonths(ym.year, ym.month, 1))}
->
-  ›
-</button>
+        <button aria-label="Previous month" disabled={atStart} onClick={() => ym && setYm(addMonths(ym.year, ym.month, -1))}>‹</button>
+        <h2>{grid ? `${grid.monthName[locale]} ${grid.year}` : "…"}</h2>
+        <button aria-label="Next month" disabled={atEnd} onClick={() => ym && setYm(addMonths(ym.year, ym.month, 1))}>›</button>
       </header>
       <div className="cal-grid">
         {WEEKDAYS[locale].map((w) => <div key={w} className="cal-weekday">{w}</div>)}
@@ -570,6 +552,6 @@ Everything above works the same. Only the environment variables differ
 | Browser console shows a CORS error | Add the site's origin to `CORS_ALLOWED_ORIGINS` on the API. |
 | `403 ORIGIN_NOT_ALLOWED` | The key has `allowedOrigins`; add this site's origin to the key, or use a key without the restriction. |
 | `401 INVALID_API_KEY` | Wrong or revoked key, or the `X-Api-Key` header is missing. |
-| `422 OUT_OF_RANGE` | The user navigated before BS 1975 or after BS 2100. Disable the arrows at those limits. |
+| `422 OUT_OF_RANGE` | The user navigated before BS 1975 or after BS 2100 (AD 1918-2044). Disable the arrows at those limits. |
 | `429 RATE_LIMITED` | More than 600 requests a minute from one visitor. The in-memory cache in `calendar-api.ts` normally prevents this. |
 | Dates look one day off | Never build dates with `new Date("2026-09-24")` in local time; use the `ad`/`bs` strings from the API as they are. |
