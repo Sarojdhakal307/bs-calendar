@@ -554,7 +554,7 @@ The API is managed **contract-first**: `api/openapi.yaml` is designed and review
 2. **Lint.** `make lint-api` runs Redocly with [`redocly.yaml`](../redocly.yaml). Deliberate exceptions live in `.redocly.lint-ignore.yaml` with a comment.
 3. **Implement** the handler in `services/calendar-api/internal/httpapi`.
 4. **Extend the flow test** (`internal/httpapi/flow_test.go`). It validates every request and response against the spec, and it **fails if any operation in the spec is never called**, so new endpoints cannot ship undocumented or untested.
-5. **Check compatibility.** CI runs `oasdiff breaking` against `main`; a breaking change fails the build (see 11.2).
+5. **Check compatibility.** CI runs `oasdiff breaking` against the base branch (`master`); a breaking change fails the build (see 11.2).
 6. **Record it** in [`api/CHANGELOG.md`](../api/CHANGELOG.md) and bump `info.version` (semver: minor for additions, patch for docs/fixes).
 7. **Release.** The server embeds the spec, so `/openapi.yaml` and `/docs/reference` always describe the running build.
 

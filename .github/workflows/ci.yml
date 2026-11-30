@@ -3,7 +3,8 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [master]
+  workflow_dispatch: # run CI by hand from the Actions tab
   workflow_call: # reused by release.yml before building the release image
 
 concurrency:
