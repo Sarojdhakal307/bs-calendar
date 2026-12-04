@@ -69,6 +69,11 @@ Caddy. It holds no application code, only an image tag and server settings.
   still check the verified years against the official calendar ([docs/reliable.md §3.1](docs/reliable.md#31-sourcing-the-year-table-phase-0)).
 - **Follow [docs/deployment.md](docs/deployment.md).** Production mode refuses to start with development secrets.
 
+## Author
+
+Created by [Saroj Dhakal](https://www.sarojdhakal.com), a full stack developer in Kathmandu, Nepal.
+Read [how it was built](https://www.sarojdhakal.com/projects/bs-calendar).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
