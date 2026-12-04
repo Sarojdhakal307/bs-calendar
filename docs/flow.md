@@ -573,7 +573,7 @@ flowchart LR
   PR["Pull request"] --> GO["go job: gofmt, go vet,<br/>unit tests, flow and contract test<br/>on a Postgres service, fuzz 30 s, govulncheck"]
   PR --> API["api-contract job: Redocly lint,<br/>oasdiff breaking vs base branch"]
   GO --> STACK["stack job: build the image,<br/>docker compose up,<br/>smoke test from docs/api.md"]
-  STACK --> M["Merge to main"]
+  STACK --> M["Merge to master"]
   API --> M
 ```
 
